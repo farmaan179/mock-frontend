@@ -9,7 +9,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000,
+  timeout: 45000,
 });
 
 const clearStoredAuth = () => {
@@ -36,7 +36,7 @@ const refreshAccessToken = async () => {
     {
       withCredentials: true,
       headers: { 'Content-Type': 'application/json' },
-      timeout: 15000,
+      timeout: 45000,
     }
   );
 
@@ -136,6 +136,9 @@ export const getApiErrorMessage = (
   if (!error) return fallback;
   if (error.response?.data?.message) return error.response.data.message;
   if (error.response?.data?.error) return error.response.data.error;
+  if (error.code === 'ECONNABORTED' || String(error.message || '').includes('timeout')) {
+    return 'Request timed out. If the backend server is waking up, please wait a few seconds and try again.';
+  }
   if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
     return `Cannot connect to backend server (${API_BASE_URL}). Please ensure the server is running.`;
   }
